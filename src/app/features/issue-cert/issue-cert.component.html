@@ -1,0 +1,69 @@
+<h2>Request Certificate</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" class="form">
+  <!-- Where to send -->
+  <div class="row">
+    <label>Request via</label>
+    <div class="toggle">
+      <label><input type="radio" name="via" value="registry" [checked]="via==='registry'" (change)="via='registry'"> Registry (recommended)</label>
+      <label><input type="radio" name="via" value="issuer" [checked]="via==='issuer'" (change)="via='issuer'"> Issuer (DEV only)</label>
+    </div>
+  </div>
+
+  <!-- Device ID (needed for registry route) -->
+  <div class="row" *ngIf="via==='registry'">
+    <label for="deviceId">Device ID</label>
+    <input id="deviceId" formControlName="deviceId" placeholder="device-123" />
+    <small>Must match CSR Common Name (CN)</small>
+  </div>
+
+  <!-- CSR -->
+  <div class="row">
+    <label for="csr">CSR (PEM)</label>
+    <textarea id="csr" rows="10" formControlName="csrPem" placeholder="-----BEGIN CERTIFICATE REQUEST-----"></textarea>
+  </div>
+  <div class="row">
+    <label for="csrFile">or upload .csr</label>
+    <input id="csrFile" type="file" accept=".csr,.pem,.txt" (change)="onFileSelect($event)" />
+  </div>
+
+  <!-- Optional -->
+  <div class="row">
+    <label for="validity">Validity (days)</label>
+    <input id="validity" type="number" min="1" max="3650" formControlName="validityDays" />
+  </div>
+  <div class="row">
+    <label for="dns">DNS names (comma-separated)</label>
+    <input id="dns" type="text" formControlName="dnsNamesCsv" placeholder="dev-1.local, dev-1.example.com" />
+  </div>
+
+  <button type="submit" [disabled]="submitting()">Request certificate</button>
+</form>
+
+<div class="status" *ngIf="submitting()">Issuing…</div>
+<div class="error" *ngIf="errorMsg() as err">⚠ {{ err }}</div>
+
+<!-- Result -->
+<div class="result" *ngIf="resp() as r">
+  <h3>Certificate issued</h3>
+  <p><strong>Serial:</strong> {{ r.serialNumber }}</p>
+  <p><strong>Valid:</strong> {{ r.notBefore | date:'medium' }} → {{ r.notAfter | date:'medium' }}</p>
+
+  <div class="row">
+    <label>Certificate (PEM)</label>
+    <textarea rows="10" readonly [value]="r.certificatePem"></textarea>
+    <div class="buttons">
+      <button (click)="copy(r.certificatePem)">Copy cert</button>
+      <button (click)="download('device.crt', r.certificatePem)">Download cert</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <label>CA Certificate (PEM)</label>
+    <textarea rows="6" readonly [value]="r.caCertificatePem"></textarea>
+    <div class="buttons">
+      <button (click)="copy(r.caCertificatePem)">Copy CA</button>
+      <button (click)="download('ca.crt', r.caCertificatePem)">Download CA</button>
+    </div>
+  </div>
+</div>

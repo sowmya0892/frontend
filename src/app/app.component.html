@@ -1,0 +1,12 @@
+<header class="app-header">
+  <h1>Registry Admin</h1>
+  <nav>
+    <a routerLink="" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+    <a routerLink="register" routerLinkActive="active">Register</a>
+    <a routerLink="issue" routerLinkActive="active">Issue</a>
+  </nav>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>

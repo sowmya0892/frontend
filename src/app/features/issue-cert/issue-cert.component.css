@@ -1,0 +1,7 @@
+.form { display: grid; gap: 12px; max-width: 720px; }
+.row { display: grid; gap: 6px; }
+textarea, input { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+button { padding: 8px 12px; }
+.buttons { display: flex; gap: 8px; margin-top: 6px; }
+.error { color: #b00020; margin-top: 8px; }
+.status { opacity: 0.8; }

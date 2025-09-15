@@ -1,0 +1,68 @@
+<h2>Register Device</h2>
+
+<div class="card form">
+  <!-- Device ID -->
+  <label>
+    <span>Device ID*</span>
+    <div class="row">
+      <input
+        [ngModel]="deviceId()"
+        (ngModelChange)="deviceId.set($event); available.set(null)"
+        (blur)="checkAvailability()"
+        [attr.maxlength]="DEVICE_ID_MAX"
+        pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,62}"
+        title="3–63 chars; start alphanumeric; allowed . _ -"
+        placeholder="e.g., device-001" />
+      <button type="button" class="ghost" (click)="checkAvailability()" [disabled]="checking()">Check</button>
+    </div>
+    <small class="hint">Max {{DEVICE_ID_MAX}} chars</small>
+
+    @if (deviceId().length > 0 && !validDeviceId()) {
+      <small class="hint bad">3–63 chars. Letters, numbers, dot, underscore, hyphen. Must start alphanumeric.</small>
+    }
+    @if (validDeviceId() && available() === true && !error()) {
+      <small class="hint good">Available ✔</small>
+    }
+    @if (validDeviceId() && available() === false) {
+      <small class="hint bad">Already taken ✖</small>
+    }
+    @if (checking()) { <small class="hint">Checking…</small> }
+  </label>
+
+  <!-- Model -->
+  <label>
+    <span>Model*</span>
+    <input
+      [ngModel]="model()"
+      (ngModelChange)="model.set($event)"
+      [attr.maxlength]="MODEL_MAX"
+      placeholder="e.g., ESP32, RPi4" />
+    <small class="hint">Max {{MODEL_MAX}} chars</small>
+    @if (!validModel() && model().length > 0) {
+      <small class="hint bad">Model is required (≤ {{MODEL_MAX}} chars).</small>
+    }
+  </label>
+
+  <!-- Owner -->
+  <label>
+    <span>Owner*</span>
+    <input
+      [ngModel]="owner()"
+      (ngModelChange)="owner.set($event)"
+      [attr.maxlength]="OWNER_MAX"
+      placeholder="e.g., Factory-A, Team-1" />
+    <small class="hint">Max {{OWNER_MAX}} chars</small>
+    @if (!validOwner() && owner().length > 0) {
+      <small class="hint bad">Owner is required (≤ {{OWNER_MAX}} chars).</small>
+    }
+  </label>
+
+  <div class="form-actions">
+    <button (click)="submit()" [disabled]="!canSave()">
+      @if (saving()) { Saving… } @else { Register }
+    </button>
+  </div>
+
+  @if (error()) { <p class="error">{{ error() }}</p> }
+  @if (success()) { <p class="ok">Device registered successfully.</p> }
+</div>
